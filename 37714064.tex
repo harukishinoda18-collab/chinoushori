@@ -1,0 +1,465 @@
+
+% 知能処理学 演習1 レポートのテンプレート
+%
+% ・このファイルの名前（00000000）を自分の学生番号に変える．提出する PDF の名前は「学生番号.pdf」とする．
+% ・upLaTeX，pLaTeX，LuaLaTeX のどれでもコンパイルできる（jlreq クラスがエンジンを自動で判別する）．
+%     upLaTeX ：uplatex を2回実行してから dvipdfmx を実行する（pLaTeX も同じ）
+%     LuaLaTeX：lualatex を2回実行する．Overleaf では Menu の Compiler を LuaLaTeX にする
+% ・LaTeX 以外で作ってもよい．その場合も，このテンプレートの PDF と同じ構成にすること．
+% ・「%」で始まる行は書き方の説明である．PDF には出ない．書き終えたら消してよい．
+
+\documentclass[paper=a4paper,fontsize=10pt]{jlreq}
+\usepackage[dvipdfmx]{graphicx}
+\usepackage{fancyvrb}
+\usepackage{booktabs}
+\usepackage{amsmath}
+
+% プログラムと実行例の書式（行番号と上下の罫線を付ける）
+\fvset{numbers=left,numbersep=6pt,frame=lines,fontsize=\small}
+
+\title{知能処理学 演習1 レポート}
+\author{学生番号：37714064\qquad 氏名：篠田 治輝}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{description}
+\item[自己採点] 00点（0〜100点）
+\item[作業時間] 合計00時間（成績には影響しない．次年度以降の改善のため，正直に書くこと）
+\item[実行環境] CPU：Apple M2，メモリ：16GB，OS：macOS 15，Java：25
+\end{description}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{考察}
+% 演習全体を通じた考察を書く．評価において特に重視する．
+% ・生成AIを使わずに，自分の言葉で書く．
+% ・自分の実行結果（訪問ノード数，maxOpen，maxClosed，解の手数など）を根拠として引用し，
+%   なぜそのような結果になったのかを論じる．演習内容の要約や一般論は考察とみなさない．
+% ・講義時間中に書いた予想の画像を載せる．予想と結果が異なった主張を少なくとも2つ取り上げ，
+%   講義の主張が成り立つ条件と照らし合わせて，予想の根拠のどこが誤っていたのかを論じる．
+%   予想がすべて当たった場合は，当たった理由を，結果を根拠として論じる．
+
+\begin{figure}[htbp]
+  \centering
+  % 予想を書いた紙の画像を yosou.jpg という名前で，このファイルと同じ場所に置く
+  \IfFileExists{yosou.jpg}{%
+    \includegraphics[width=0.6\linewidth]{yosou.jpg}%
+  }{%
+    \fbox{\parbox[c][4cm][c]{0.6\linewidth}{\centering 予想を書いた紙の画像（yosou.jpg）}}%
+}
+  \caption{講義時間中に書いた予想}
+  \label{fig:yosou}
+\end{figure}
+
+ここに考察を書く．
+\clearpage
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{生成AI利用の振り返り}
+% 生成AIを利用した場合は，次の2点を具体的に書く．利用しなかった場合は「利用していない」とだけ書く．
+% この節の文章も，生成AIを使わずに書くこと．
+
+\begin{enumerate}
+\item 自力では思い至らなかったが，生成AIの提示によって新たに得られた視点・別解・知見：
+\item 生成AIの出力に含まれていた誤り・曖昧な点・不十分な論理と，それをどのように見抜き，どう修正・補足したか：
+
+\item 課題1でworldを用いて比較するということがわからなかったので生成AIに使用例をきき、使い方を理解した。
+\item 提示されたプログラムを実際に実行して正しく動作することを確かめ、正当性を確認した。
+\end{enumerate}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{課題1（基礎）：統一アルゴリズムとトレース}
+
+\subsection{手で作った表とプログラムのトレース}
+% BFS+C と DFS+C の手で作った表と，EX1 のトレース（BFS，DFS，DFS+C，BFS+C）．
+% 食い違いがあった場合は，その原因．
+
+以下は手で作った表である。
+\begin{figure}[htbp]
+\begin{center}
+\includegraphics[scale=0.2]{handEX1.eps}
+\caption{手で作った表}
+\end{center}
+\end{figure}
+以下はEX1のトレースの結果である。
+\begin{figure}[htbp]
+\begin{center}
+\includegraphics[scale=0.4]{EX1.eps}
+\caption{EX1のトレース}
+\end{center}
+\end{figure}
+
+手で作った表とトレースは一致した。
+
+\subsection{{\ttfamily concat} と {\ttfamily removeKnown} の実装}
+% 該当部分のみを載せ，説明する．
+以下はconcatの実装部分である。
+
+\begin{Verbatim}
+  List<State> concat(List<State> xs, List<State> ys) {
+    return toMutable(Stream.concat(ys.stream(), xs.stream()).toList());
+  }
+\end{Verbatim}
+BFSは新しく生成した子ノードをオープンリストの最後に追加するが、DFSは最初に追加する必要がある。そのためysの後ろにxsを追加するように変更した。
+
+以下はremoveKnownの実装部分である。
+\begin{Verbatim}
+List<State> removeKnown(List<State> m, List<State> L, List<State> C) {
+      List<State> list=new ArrayList<>();
+      for(State s:m){
+	  boolean t=true;
+
+	  for(State c:C){
+	      if(c.world.equals(s.world)){
+		      t=false;
+		      break;
+		  }
+	  }
+	  for(State l:L){
+	      if(l.world.equals(s.world)){
+		  t=false;
+		  break;
+	      }
+	  }
+	  if(t){
+	      list.add(s);
+	  }
+      }
+      return list;
+}
+\end{Verbatim}
+CまたはLに含まれた状態を除いたものを格納しておくlistを作成した。for文を用いてmのすべての状態についてCまたはLの要素が含まれていないかを判定する。判定にはStateのworld同士をequalsで比べて判断した。含まれていた場合はboolean型変数tをfalseにする。最後にtがtrueである要素をlistに追加し、戻り値としてlistを返すようにした。
+
+
+\subsection{繰り返し回避を用いない DFS がゴールに到達しなかった理由}
+% BFS はゴールに到達したのに DFS は到達しなかった理由を，トレースの行を引用して説明する．
+DFSは新しく生成した子ノードをLの最初に追加するものであり、1つの経路を優先して探索する。
+\begin{verbatim}
+{C,D}                    {}                       C            {A,E,F}                  {A,E,F}
+{A,E,F,D}                {}                       A            {B}                      {B}
+\end{verbatim}
+このように取り出したあとの要素がLの先頭になる。
+繰り返し回避を行わなかったら同じ状態を訪問するループに陥る可能性がある。
+\begin{verbatim}
+{C,D}                    {}                       C            {A,E,F}                  {A,E,F}
+{A,E,F,D}                {}                       A            {B}                      {B}
+
+\end{verbatim}
+このように一度訪問したAを再度訪問している。そしてA-B-Cのループ状態になっている。そして、Lの中にいるEを最後まで取り出すことができなかったため正解にたどり着くことができなかった。このようにすでに訪問した状態を訪問するループ状態になってしまったため正解にたどり着けないことがある。
+\begin{verbatim}
+L                              C                        s            m                        m'
+{A,E,F,D,E,F,D,E,F,D,E,F,D,E,F,D,E,F,D} {}             A           {B}                    {B}
+
+\end{verbatim}
+BFSは浅い階層のものを順番に探索するものである。
+\begin{verbatim}
+{A,E,F}                  {}                       A            {B}                      {B}
+{E,F,B}                  {}                       E            goal
+\end{verbatim}今回はそのため繰り返し回避を行わなくてもループ状態に入るより先に正解にたどり着くことができたため、BFSはゴールに到達することができたと考える。
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{課題2（基礎）：8パズルとヒューリスティック関数}
+
+\subsection{$h'_1$ と $h'_2$ の実装}
+% 該当部分のみを載せ，説明する．
+以下はh'1を求めるプログラムである。
+\begin{Verbatim}
+public int eval(World world) {
+    var p = (EightPuzzle) world;
+    int count=0;
+    for(int i=0;i<9;i++){
+        if(p.board[i]==0){
+            continue;
+        }
+        if(i!=p.board[i]-1){
+	    count++;
+	}
+    }
+    return count;
+}
+\end{Verbatim}
+正しい位置にないタイルの枚数を記録する変数countを生成する。for文を用いて9マスを順番に調べる。p.board[i]の値が0の場合は空白であるため、continueを用いてカウントしないようにする。iとp.board[i]-1の値が異なる場合は正しい位置にいないのでカウントを一つ増やす。最後に戻り値としてcountの値を返す。
+
+
+以下はh'2を求めるプログラムである。
+\begin{Verbatim}
+public int eval(World world) {
+    var p = (EightPuzzle) world;
+    int sum=0;
+    for(int i=0;i<9;i++){
+	if(p.board[i]==0){
+	    continue;
+	}
+	int x=i/3;
+	int y=i%3;
+	int X=(p.board[i]-1)/3;
+	int Y=(p.board[i]-1)%3;
+	sum+=Math.abs(x-X)+Math.abs(y-Y);
+    }
+    return sum;
+}
+\end{Verbatim}
+マンハッタン距離の合計を記録する変数sumを生成する。iで9マスを順番に調べる。同様にp.board[i]の値が0である場合はカウントしないようにする。iを3で割った商と3で割った余りを調べることにより現在の行番号と列番号を求める。p.board[i]-1についても計算することで正しい位置を調べる。その後、Math.abs()を用いてマンハッタン距離を計算し、その値をsumに記録する。最後に戻り値としてsumの値を返す。
+
+\subsection{例1と例3の結果と期待値との照合}
+% EX2 の結果を表にし，指示書の期待値と照合する．食い違いがあれば，原因を書く．
+
+\begin{table}[htbp]
+  \centering
+  \caption{例1と例3の結果（visited / maxOpen / length）}
+  \label{tab:ex2}
+  \begin{tabular}{lll}
+    \toprule
+    方法 & 例1（最短14手） & 例3（最短11手） \\ \midrule
+    BFS &100000/190636/cutoff &93431/168200/11 \\
+    BFS+C &4674/2482/14 &1018/617/11 \\
+    DFS+C &88853/42496/65072 &61402/36893/53289 \\
+    Best($h'_2$)+C &311/207/28 &31/25/13 \\
+    A*($h'_1$) &3135/5251/14 &999/1913/11 \\
+    A*($h'_1$)+C &236/155/14 &76/53/11 \\
+    A*($h'_2$) &871/1490/14 &102/177/11 \\
+    A*($h'_2$)+C &84/57/14 &70/46/13 \\
+    \bottomrule
+  \end{tabular}
+\end{table}
+資料の表4と、16個の数字がすべて一致した。
+\clearpage
+\subsection{結果から気付いたこと}
+% 特に，A* アルゴリズムの解の手数を最短手数と比べる．
+実験結果から探索方法によって訪問数、解の手数に大きな違いがあることがわかった。具体的には、BFSはvisited が 93431 から BFS+C の 1018 に減り、maxOpenは168200 から 617 になっている。
+BFSでもA*アルゴリズムでもクローズドリストを使用することで訪問数、探索時間が大幅に減少する傾向があることがわかった。A探索ではヒューリスティック関数を利用することで、BFS、DFSよりも少ない訪問数で解を発見することができた。h1とh2を比較するといずれの場合も訪問数はh2のほうが少なく、マンハッタン距離を用いたほうが良いことがわかった。
+A*の会の手数を最短手数と比べると、例1では4つの設定すべてが14手であった。例3では、A*(h'1)、A*(h'1)+C、A*(h'2)は11手であったが、A*(h'2)+Cは13手となり、最短手数より2手長かった。
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{課題3（応用）：問題の規模と知識}
+
+\subsection{結果}
+以下はEX3の結果の表である。
+\begin{Verbatim}
+== d8 123/875/046 (shortest 8)
+method         visited   maxOpen maxClosed   length  time(ms)
+BFS               2688      4868         0        8        58
+BFS+C              191       131       190        8        10
+Best(h2)+C           9        10         8        8         1
+A*(h1)              37        67         0        8         0
+A*(h1)+C            25        19        24        8         0
+A*(h2)              20        38         0        8         0
+A*(h2)+C            18        15        17        8         0
+
+== d12 062/145/783 (shortest 12)
+method         visited   maxOpen maxClosed   length  time(ms)
+BFS             100000    190636         0   cutoff     19915
+BFS+C             1453       885      1452       12        31
+Best(h2)+C          29        24        28       12         0
+A*(h1)            2555      5229         0       12        50
+A*(h1)+C           101        69       100       12         0
+A*(h2)             570       965         0       12         2
+A*(h2)+C            44        32        43       12         0
+
+== d16 085/372/146 (shortest 16)
+method         visited   maxOpen maxClosed   length  time(ms)
+BFS               skip
+BFS+C             7305      4487      7304       16       759
+Best(h2)+C          17        16        16       16         0
+A*(h1)            6678     11927         0       16       236
+A*(h1)+C           453       274       452       16         2
+A*(h2)              34        56         0       16         0
+A*(h2)+C            34        24        33       16         0
+
+== d20 381/426/057 (shortest 20)
+method         visited   maxOpen maxClosed   length  time(ms)
+BFS               skip
+BFS+C            43343     17255     43342       20     21394
+Best(h2)+C         508       345       507       50         3
+A*(h1)          100000    183957         0   cutoff     56077
+A*(h1)+C          2997      1767      2996       20       100
+A*(h2)           19107     29501         0       20      1532
+A*(h2)+C           391       230       390       20         2
+
+== d24 250/438/671 (shortest 24)
+method         visited   maxOpen maxClosed   length  time(ms)
+BFS               skip
+BFS+C           100000     23980     99999   cutoff     96223
+Best(h2)+C         115        80       114       40         0
+A*(h1)            skip
+A*(h1)+C         17983      8845     17982       24      4542
+A*(h2)          100000    180102         0   cutoff     56755
+A*(h2)+C          1785      1042      1784       24        34
+
+== d28 265/301/874 (shortest 28)
+method         visited   maxOpen maxClosed   length  time(ms)
+BFS               skip
+BFS+C             skip
+Best(h2)+C         274       182       273       50         0
+A*(h1)            skip
+A*(h1)+C         81184     22850     81183       28     67523
+A*(h2)            skip
+A*(h2)+C         13026      6176     13025       28      2356
+\end{Verbatim}
+
+% EX3 の結果の表と，d に対する訪問ノード数および maxOpen のグラフ（縦軸は対数目盛）．
+以下はdに対するmaxOpenのグラフである。
+\begin{figure}[htbp]
+\begin{center}
+\includegraphics[scale=0.4]{kadai3-maxOpen.eps}
+\caption{maxOpen}
+\end{center}
+\end{figure}
+以下はdに対する訪問ノード数のグラフである。
+\begin{figure}[htbp]
+\begin{center}
+\includegraphics[scale=0.4]{kadai3-visited.eps}
+\caption{visited}
+\end{center}
+\end{figure}
+
+
+\subsection{予想と結果の比較}
+% 予想問題のうち，この課題で得られる結果に関するもの．
+予想問題(1コマ目)に関して回答をする。
+(1)いいえ
+課題2のA*(h'2)+Cより、必ず最短の解を返すとは言い切れない。
+
+事前の予想と同じであった。
+
+(2)はい
+課題3の表の結果からA*(h'2)+Cの訪問ノード数はA*(h'1)+C以下である。理由を書く
+
+事前の予想と同じであった。
+
+\subsection{繰り返し回避の効果}
+% C の有無で訪問ノード数と maxOpen がどう変わったか．maxOpen と maxClosed を合わせた記憶量．
+% BFS+C の訪問ノード数と，8パズルの状態数（第2回の講義の見積もり）との比較．
+繰り返し回避を回避を用いると、多くの問題で訪問ノード数とmaxOpenが大きく減少した。例えばd20のA*(h'20)では、訪問ノード須賀19107から391、maxOpenが29501から230に減った。一方、Cを保存するためmaxClosedは
+390となったが、maxOpenとの合計は620であり、Cを用いない場合の29501より大幅に少ない。ただし、d16のA*(h'2)では訪問ノード数が34のままで、合計は56から57にわずかに増えた。重複がほとんど展開されない問題では、訪問ノード数を減らす効果が現れにくいと考えられる。
+また、BFS+Cの訪問ノード数は、d8で191、d12で1453、d20で43343と、dとともに増加した。
+
+\subsection{ヒューリスティック関数の効果}
+% $h'_1$ と $h'_2$ の訪問ノード数の比を，「より知識がある」ヒューリスティック関数の性質と照らし合わせる．
+A*(h'1)+CとA*(h'2)+Cの訪問ノード数を比べると、すべての問題でh'2のほうが少なく、h'1はh'2の約1.4倍から13.3倍のの０度を訪問した。タイルが正しい位置にない場合、
+そのマンハッタン距離は1以上なので、常にh'2はh'1より大きい。また、どちらも実際の最短手数を超えないため、h'2はh'1より知識のあるヒューリスティック関数であるということができる。
+h'2は誤０るまでの手数をより正確に見積もるので、展開しなくてよいノードを多く除くことができたと考える。
+
+\subsection{解の手数}
+% 最短手数の解を返した方法と返さなかった方法．返さなかった方法では，解は最短手数の何倍だったか．
+
+自分の6問では、BFS、BFS+C、A(h'1)、A*(h'1)+C、A(h'2)、A*(h'2)+Cは、解けた問題についてはすべて最短手数の解を返した。一方、Best(h'2)+Cはd8、d12、d16では最短手数の解を返したが、d20では50手、d24では40手、d28では50手であった。
+これは、Best(h'2)+Cがそれまでの手数を考慮せず、h'2の値だけで展開するノードを選ぶためと考えられる。その代わりに訪問ノード数は少なく、d28ではA*(h'2)+Cの13026に対して274であった。
+
+\subsection{A*($h'_2$)+C が最短手数より長い解を返した問題}
+% 例3と自分の問題（EX4 の not shortest も見る）．なぜこのようなことが起きるのか，自分の考え．
+例3では、繰り返し回避を用いないA*(h'2)は11手の会を返したが、A*(h2)+Cは13手の解を返した。原因は、今回の繰り返し回避の方法であると考える。
+removeKnownは、CまたはLに同じ状態があれば、経路コストを比べずに新しいノードを捨てる。そのため、後から短い経路が見つかったとしても、Lに残っている長い経路のノードが使われ、最短でない解になることがある。
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{課題4（応用）：リストの長さの制限と局所探索}
+
+\subsection{{\ttfamily limitOpen} と {\ttfamily limitClosed} の実装}
+以下はlimitOpenの実装である。
+\begin{Verbatim}
+      while(openLimit>0&&L.size()>openLimit){
+	  L.remove(L.size()-1);
+      }
+    return L;
+\end{Verbatim}
+openLimitが0より大きくかつL.size()のほうが大きいとき、Lの一番後ろの要素を削除するようにした。後ろにある要素から削除することでLの先頭の要素を残すようにした。この動作をwhile文で繰り返すことにより、先頭からopenLimit個だけ残すように実装した。
+以下はlimitClosedの実装である。
+\begin{Verbatim}
+      while(closedLimit>0&&C.size()>closedLimit){
+	  C.remove(0);
+      }
+    return C;	
+\end{Verbatim}
+closedLimitが0より大きくかつC.size()のほうが大きいとき、Cの先頭の要素を削除するようにした。先頭の要素は一番古いのでそれを削除することで新しい要素を残すようにした。この動作をwhile文で繰り返すことにより、新しく加えた方からclosedLimit個だけ残すように実装した。
+
+\subsection{結果}
+% EX4 の結果の表と，k に対する解けた数・平均手数・maxOpen・maxClosed のグラフ，t に対する解けた数のグラフ．
+以下はEX4の結果の表である。
+\begin{Verbatim}
+method            solved   length  shortest   visited  maxOpen maxClosed  time(ms)
+HillClimbing        0/20        -         0         2        1         0         4
+Greedy k=1          0/20        -         0    100000        1         0       827
+Tabu t=1            0/20        -         0    100000        1         1       925
+Tabu t=2            9/20     98.4         0     55044        1         2       338
+Tabu t=4            9/20     98.4         0     55044        1         4       557
+Tabu t=16           9/20     98.4         0     55044        1        16       456
+Tabu t=64           7/20     90.0         0     30065        1        64       578
+Tabu t=256          7/20     90.0         0       128        1       256         3
+Beam k=1            7/20     90.0         0       128        1       401         5
+Beam k=10          20/20     53.6         2       475       10      1583        76
+Beam k=100         20/20     27.2         9      1318      100      2362       305
+Beam k=1000        20/20     24.2        18      1897     1000      3730       954
+A*(h2)+C           20/20     24.2        18      1892     1957      3666      1068	
+\end{Verbatim}
+ここに書く．
+以下はkに対する解けた数、平均手数、maxOpen、maxClosedのグラフである。
+\begin{figure}[htbp]
+\begin{center}
+\includegraphics[scale=0.4]{kadai4-k.eps}
+\caption{kに対する解けた数、平均手数、maxOpen、maxClosed}
+\end{center}
+\end{figure}
+以下はtに対する解けた数のグラフである。
+\begin{figure}[htbp]
+\begin{center}
+\includegraphics[scale=0.4]{kadai4-t.eps}
+\caption{tに対する解けた数}
+\end{center}
+\end{figure}
+
+\subsection{予想と結果の比較}
+% 予想問題のうち，この課題で得られる結果に関するもの．
+(3)
+いいえ
+
+予想と同じであった。
+
+\subsection{山登り法が解けなかった理由}
+% last() で停止したノードと，その子の $h'_2$ の値を示して説明する．
+
+
+\subsection{Beam $k=1$ と山登り法}
+% 結果を比べ，違いがあればその理由．講義の練習問題「ビーム幅 k=1 のビームサーチは，どの手法と一致するか」と関連付ける．
+
+ここに書く．
+
+\subsection{Greedy $k=1$ と Tabu}
+% Greedy k=1 と Tabu t=1 が解けなかった理由と，t=2 にすると解けるようになった理由（trace で確かめる）．
+% t を大きくすると解ける問題が減った理由（アスピレーション基準と関連付ける）．
+
+ここに書く．
+
+\subsection{ビーム幅 $k$ の効果}
+% k を変えると，何が得られ，何が失われるか．
+kを1、10、100、1000と大きくすると、解けた数は7、20、20、20問となり、平均手数は90.0、53.6、27.2、24.2と短くなった。一方、maxOpenは1、10、100、1000、maxClosedは401、1583、2362、3730と増えた。したがって、kを大きくすると解の質は良くなるが、必要な記憶量が増える。
+
+\subsection{講義課題1-2への答え}
+% オープンリストやクローズドリストの長さを制限する場合のメリット，デメリット，ちょうど良い長さを決める方法を，
+% 自分の結果を根拠として答える．
+
+オープンリストの長さを制限するメリットは、記憶量を減らせることである。Beam k=100では20問すべてを解き、maxOpenは100、maxClosedは2362であった。
+長さを制限しないA*(h'2)+Cの24.2より長く、k=1では7問しか解けなかった。
+クローズドリストの長さを制限すると、訪問済みの状態を覚える量を減らせる一方で、同じ状態を再び訪問する可能性がある。タブーサーチでは、t=1では0問だったが、t=2.4では9問を解けた。しかしt=64.256では7問に減ったため、長いほど良いとは限らない。ちょうどよい長さは、使える記憶量と、求める解の質から決めるのが大事だと考える。
+今回のk=1、10、100、1000の中では、全問が解け、記憶量と平均手数のバランスが良い、k=100がちょうどよいと考える。
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{課題5（発展・任意）}
+% 取り組んだ項目（(a)〜(e)）ごとに，内容と結果を書く．取り組まなかった場合は，この節を消す．
+
+ここに書く．
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{感想}
+% 考察とは別に，難しかった点，面白かった点，演習の改善案などを率直に書く．
+% 寄せられた感想は，次年度以降の演習の改善に役立てる．
+
+ここに書く．
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{参考文献}
+% 参考にした資料（書籍，Webページなど）を挙げる．なければ「なし」と書く．
+
+ここに書く．
+
+\end{document}
