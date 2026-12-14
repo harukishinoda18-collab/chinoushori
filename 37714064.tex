@@ -13,6 +13,7 @@
 \usepackage{fancyvrb}
 \usepackage{booktabs}
 \usepackage{amsmath}
+\usepackage{float}
 
 % プログラムと実行例の書式（行番号と上下の罫線を付ける）
 \fvset{numbers=left,numbersep=6pt,frame=lines,fontsize=\small}
@@ -25,7 +26,7 @@
 \maketitle
 
 \begin{description}
-\item[自己採点] 70点（0〜100点）
+\item[自己採点] 70点
 \item[作業時間] 合計13時間（成績には影響しない．次年度以降の改善のため，正直に書くこと）
 \item[実行環境] CPU：Apple M2，メモリ：16GB，OS：macOS 15，Java：25
 \end{description}
@@ -308,14 +309,14 @@ A*(h2)+C         13026      6176     13025       28      2356
 以下はdに対するmaxOpenのグラフである。
 \begin{figure}[htbp]
 \begin{center}
-\includegraphics[scale=0.4]{kadai3-maxOpen.eps}
+\includegraphics[scale=0.9]{kadai3-maxOpen.eps}
 \caption{maxOpen}
 \end{center}
 \end{figure}
 以下はdに対する訪問ノード数のグラフである。
 \begin{figure}[htbp]
 \begin{center}
-\includegraphics[scale=0.4]{kadai3-visited.eps}
+\includegraphics[scale=0.9]{kadai3-visited.eps}
 \caption{visited}
 \end{center}
 \end{figure}
@@ -401,18 +402,18 @@ Beam k=100         20/20     27.2         9      1318      100      2362       3
 Beam k=1000        20/20     24.2        18      1897     1000      3730       954
 A*(h2)+C           20/20     24.2        18      1892     1957      3666      1068	
 \end{Verbatim}
-ここに書く．
+
 以下はkに対する解けた数、平均手数、maxOpen、maxClosedのグラフである。
-\begin{figure}[htbp]
+\begin{figure}[H]
 \begin{center}
-\includegraphics[scale=0.4]{kadai4-k.eps}
+\includegraphics[scale=0.9]{kadai4-k.eps}
 \caption{kに対する解けた数、平均手数、maxOpen、maxClosed}
 \end{center}
 \end{figure}
 以下はtに対する解けた数のグラフである。
-\begin{figure}[htbp]
+\begin{figure}[H]
 \begin{center}
-\includegraphics[scale=0.4]{kadai4-t.eps}
+\includegraphics[scale=0.9]{kadai4-t.eps}
 \caption{tに対する解けた数}
 \end{center}
 \end{figure}
@@ -421,11 +422,19 @@ A*(h2)+C           20/20     24.2        18      1892     1957      3666      10
 % 予想問題のうち，この課題で得られる結果に関するもの．
 (3)
 いいえ
-
+結果の表より山登り法が解けたのは0問であったであるから。
 予想と同じであった。
 
 \subsection{山登り法が解けなかった理由}
 % last() で停止したノードと，その子の $h'_2$ の値を示して説明する．
+停止ノード: 317/406/285 h'2=12
+ 子:307/416/285h'2=13
+ 子:317/486/205h'2=13
+ 子:317/046/285h'2=13
+ 子:317/460/285h'2=13
+停止ノード: 065/723/184 h'2=12
+ 子:765/023/184h'2=13
+ 子:605/723/184h'2=13
 
 
 \subsection{Beam $k=1$ と山登り法}
@@ -436,8 +445,14 @@ A*(h2)+C           20/20     24.2        18      1892     1957      3666      10
 \subsection{Greedy $k=1$ と Tabu}
 % Greedy k=1 と Tabu t=1 が解けなかった理由と，t=2 にすると解けるようになった理由（trace で確かめる）．
 % t を大きくすると解ける問題が減った理由（アスピレーション基準と関連付ける）．
+\begin{figure}[H]
+\begin{center}
+\includegraphics[scale=0.2]{trace.eps}
+\caption{trace}
+\end{center}
+\end{figure}
 
-ここに書く．
+
 
 \subsection{ビーム幅 $k$ の効果}
 % k を変えると，何が得られ，何が失われるか．
